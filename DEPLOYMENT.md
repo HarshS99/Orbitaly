@@ -33,7 +33,7 @@ Add these variables in **Vercel → Project Settings → Environment Variables**
 | Variable | Required | Purpose |
 |---|---:|---|
 | `AUTH_SECRET` | Yes | Auth.js signing and encryption secret |
-| `NEXTAUTH_URL` | Yes | Production URL |
+| `AUTH_URL` | Yes | Production URL |
 | `NEXT_PUBLIC_APP_URL` | Yes | Canonical public URL |
 | `GOOGLE_CLIENT_ID` | Optional | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret |
@@ -57,7 +57,7 @@ Example production values:
 
 ```env
 AUTH_SECRET=replace-with-generated-secret
-NEXTAUTH_URL=https://your-project.vercel.app
+AUTH_URL=https://your-project.vercel.app
 NEXT_PUBLIC_APP_URL=https://your-project.vercel.app
 AI_PROVIDER=groq
 GROQ_MODEL=openai/gpt-oss-20b
@@ -99,7 +99,7 @@ Check:
 4. Update:
 
    ```env
-   NEXTAUTH_URL=https://your-domain.com
+   AUTH_URL=https://your-domain.com
    NEXT_PUBLIC_APP_URL=https://your-domain.com
    ```
 

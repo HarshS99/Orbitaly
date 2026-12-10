@@ -296,7 +296,7 @@ Open **http://localhost:3000**.
 |---|---:|---|
 | `ORBITLY_DATA_DIR` | No | Local JSON storage directory; defaults to `.data` |
 | `AUTH_SECRET` | Yes | Auth.js encryption/signing secret |
-| `NEXTAUTH_URL` | Yes | Canonical application URL |
+| `AUTH_URL` | Yes | Canonical application URL |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
 | `AI_PROVIDER` | No | `groq`, `gemini`, or `openai` |
@@ -424,7 +424,7 @@ Orbitly is ready for deployment on **Vercel**, **Railway**, or any Node.js platf
 
 1. Import `HarshS99/Orbitaly` into Vercel.
 2. Add all production environment variables.
-3. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_APP_URL` to the production domain.
+3. Set `AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the production domain.
 4. Deploy with the default Next.js preset.
 5. Configure Google OAuth callback:
 

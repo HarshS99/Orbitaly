@@ -60,6 +60,11 @@ const providers = [
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   trustHost: true,
+  logger: {
+    error(error) {
+      console.error("[Orbitly auth]", error.name, error.message);
+    },
+  },
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
