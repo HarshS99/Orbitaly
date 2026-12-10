@@ -1,7 +1,7 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface IChatConversation extends Document {
-  userId: Types.ObjectId;
+export interface IChatConversation {
+  userId: string;
   title: string;
   topic: "general" | "news" | "astrology";
   language: "en" | "hi";
@@ -11,18 +11,12 @@ export interface IChatConversation extends Document {
   updatedAt: Date;
 }
 
-const ChatConversationSchema = new Schema<IChatConversation>(
+export const ChatConversation: JsonModel<IChatConversation> = createJsonModel<IChatConversation>(
+  "chat_conversations",
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    title: { type: String, required: true, trim: true, maxlength: 140 },
-    topic: { type: String, enum: ["general", "news", "astrology"], default: "general" },
-    language: { type: String, enum: ["en", "hi"], default: "en" },
-    provider: { type: String, enum: ["gemini", "openai", "groq", "fallback"], default: "gemini" },
-    lastMessageAt: { type: Date, default: Date.now, index: true },
-  },
-  { timestamps: true }
+    topic: "general",
+    language: "en",
+    provider: "gemini",
+    lastMessageAt: new Date(),
+  }
 );
-
-export const ChatConversation: Model<IChatConversation> =
-  mongoose.models.ChatConversation ||
-  mongoose.model<IChatConversation>("ChatConversation", ChatConversationSchema);

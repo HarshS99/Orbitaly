@@ -293,7 +293,7 @@ export default function AdminDashboardPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Total Users", value: overview.totalUsers, sub: `${overview.activeUsers} active (7d)` },
-            { label: "News Articles", value: overview.newsArticles, sub: "Persisted in MongoDB" },
+            { label: "News Articles", value: overview.newsArticles, sub: "Persisted in JSON storage" },
             { label: "Support Tickets", value: overview.totalTickets, sub: `${overview.openComplaints} open • ${overview.resolvedTickets} resolved` },
             { label: "AI Assistant Replies", value: overview.aiRequests, sub: `${overview.supportConversations} support chats` },
           ].map((kpi) => (

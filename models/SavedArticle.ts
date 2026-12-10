@@ -1,7 +1,7 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface ISavedArticle extends Document {
-  userId: Types.ObjectId;
+export interface ISavedArticle {
+  userId: string;
   articleExternalId: string;
   headline: string;
   summary: string;
@@ -13,23 +13,6 @@ export interface ISavedArticle extends Document {
   createdAt: Date;
 }
 
-const SavedArticleSchema = new Schema<ISavedArticle>(
-  {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    articleExternalId: { type: String, required: true },
-    headline: { type: String, required: true },
-    summary: { type: String, required: true },
-    category: { type: String, required: true },
-    sourceName: { type: String, required: true },
-    sourceUrl: { type: String, required: true },
-    imageUrl: { type: String, default: "" },
-    publishedAt: { type: Date, required: true },
-  },
-  { timestamps: true }
-);
-
-SavedArticleSchema.index({ userId: 1, articleExternalId: 1 }, { unique: true });
-
-export const SavedArticle: Model<ISavedArticle> =
-  mongoose.models.SavedArticle ||
-  mongoose.model<ISavedArticle>("SavedArticle", SavedArticleSchema);
+export const SavedArticle: JsonModel<ISavedArticle> = createJsonModel<ISavedArticle>("saved_articles", {
+  imageUrl: "",
+});

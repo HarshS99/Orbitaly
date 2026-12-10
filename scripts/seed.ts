@@ -31,13 +31,9 @@ function loadEnvLocal() {
 
 async function seed() {
   loadEnvLocal();
-  if (!process.env.MONGODB_URI) {
-    process.env.MONGODB_URI = "mongodb://127.0.0.1:27017/orbitaly";
-  }
-
   const db = await connectDB();
   if (!db) {
-    console.error("Failed to connect to MongoDB.");
+    console.error("Failed to initialize JSON storage.");
     process.exit(1);
   }
 
@@ -83,6 +79,7 @@ async function seed() {
       },
       { upsert: true, new: true }
     );
+    if (!doc) throw new Error(`Failed to seed ${u.email}`);
     createdUsers[u.email] = doc._id.toString();
 
     await UserPreference.findOneAndUpdate(

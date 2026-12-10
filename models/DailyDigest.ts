@@ -1,7 +1,7 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface IDailyDigest extends Document {
-  userId: Types.ObjectId;
+export interface IDailyDigest {
+  userId: string;
   digestDate: string;
   language: "en" | "hi";
   zodiacSign: string;
@@ -12,22 +12,11 @@ export interface IDailyDigest extends Document {
   createdAt: Date;
 }
 
-const DailyDigestSchema = new Schema<IDailyDigest>(
-  {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    digestDate: { type: String, required: true },
-    language: { type: String, enum: ["en", "hi"], default: "en" },
-    zodiacSign: { type: String, default: "aries" },
-    topStories: { type: [{ title: String, category: String, sourceName: String, url: String }], default: [] },
-    techHighlights: { type: [{ title: String, sourceName: String, url: String }], default: [] },
-    businessUpdates: { type: [{ title: String, sourceName: String, url: String }], default: [] },
-    horoscopeSummary: { type: String, default: "" },
-  },
-  { timestamps: true }
-);
-
-DailyDigestSchema.index({ userId: 1, digestDate: 1, language: 1 }, { unique: true });
-
-export const DailyDigest: Model<IDailyDigest> =
-  mongoose.models.DailyDigest ||
-  mongoose.model<IDailyDigest>("DailyDigest", DailyDigestSchema);
+export const DailyDigest: JsonModel<IDailyDigest> = createJsonModel<IDailyDigest>("daily_digests", {
+  language: "en",
+  zodiacSign: "aries",
+  topStories: [],
+  techHighlights: [],
+  businessUpdates: [],
+  horoscopeSummary: "",
+});

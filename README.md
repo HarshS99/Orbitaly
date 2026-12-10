@@ -9,7 +9,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![JSON Storage](https://img.shields.io/badge/JSON-Storage-0F766E?style=for-the-badge&logo=json&logoColor=white)](#-data-storage)
 [![Auth.js](https://img.shields.io/badge/Auth.js-v5-000000?style=for-the-badge&logo=auth0&logoColor=white)](https://authjs.dev/)
 [![License](https://img.shields.io/badge/License-Proprietary-D6A84B?style=for-the-badge)](#license)
 
@@ -112,8 +112,8 @@ flowchart LR
     UI --> Auth[Auth.js v5]
     UI --> API[Server Route Handlers]
 
-    Auth --> Mongo[(MongoDB)]
-    API --> Mongo
+    Auth --> Store[(JSON Data Store)]
+    API --> Store
     API --> News[News Providers]
     API --> Astro[Astronomy Engine]
     API --> AI[AI Provider]
@@ -138,13 +138,29 @@ flowchart LR
 | UI | React 19, TypeScript 5.8, Tailwind CSS 4 |
 | Components | Radix UI, Lucide Icons |
 | Authentication | Auth.js v5, bcryptjs |
-| Database | MongoDB + Mongoose |
+| Database | Subscription-free JSON file storage |
 | Astronomy | `astronomy-engine` |
 | AI | Groq, Google Gemini, OpenAI |
 | Media | Cloudinary |
 | Validation | Zod |
 | Testing | Vitest |
 | Linting | ESLint 9 |
+
+---
+
+## 💾 Data Storage
+
+Orbitly uses a shared JSON-file adapter instead of a paid database service.
+
+- Local data is stored in `.data/`.
+- Set `ORBITLY_DATA_DIR` to use another local directory.
+- Vercel automatically stores temporary data in `/tmp/orbitly-data`.
+- The adapter supports create, read, update, delete, filtering, sorting, projections,
+  update operators, counts, and aggregates.
+
+> **Production warning:** Vercel serverless instances can restart or scale independently,
+> so temporary JSON data may be lost. Use a durable hosted database before launching a
+> production application that requires permanent user data.
 
 ---
 
@@ -157,7 +173,7 @@ sequenceDiagram
     actor User
     participant UI as Orbitly UI
     participant API as Registration API
-    participant DB as MongoDB
+    participant DB as JSON Store
     participant Auth as Auth.js
 
     User->>UI: Submit signup form
@@ -181,7 +197,7 @@ flowchart TD
     C --> E[Normalize article data]
     D --> E
     E --> F[Generate 60-word summaries]
-    F --> G[Store or update MongoDB]
+    F --> G[Store or update JSON data]
     G --> H[Render personalized feed]
     H --> I[Save / Search / Read article]
 ```
@@ -206,7 +222,7 @@ sequenceDiagram
     participant App as Orbitly
     participant API as AI Route
     participant Provider as Selected LLM
-    participant DB as MongoDB
+    participant DB as JSON Store
 
     User->>App: Send message
     App->>API: POST /api/ai/chat
@@ -226,7 +242,7 @@ sequenceDiagram
 
 - Node.js **20 LTS or newer**
 - npm **10 or newer**
-- MongoDB Atlas or a local MongoDB instance
+- No database subscription is required
 - Optional API keys for Google OAuth, AI, news, email, or Cloudinary
 
 ### 1. Clone the repository
@@ -248,7 +264,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Edit `.env.local` and add your real values. The minimum local setup requires `MONGODB_URI` and `AUTH_SECRET`.
+Edit `.env.local` and add your real values. The minimum local setup requires `AUTH_SECRET`.
 
 Generate a secure auth secret:
 
@@ -278,7 +294,7 @@ Open **http://localhost:3000**.
 
 | Variable | Required | Description |
 |---|---:|---|
-| `MONGODB_URI` | Yes | MongoDB Atlas or local connection URI |
+| `ORBITLY_DATA_DIR` | No | Local JSON storage directory; defaults to `.data` |
 | `AUTH_SECRET` | Yes | Auth.js encryption/signing secret |
 | `NEXTAUTH_URL` | Yes | Canonical application URL |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID |
@@ -416,7 +432,7 @@ Orbitly is ready for deployment on **Vercel**, **Railway**, or any Node.js platf
 https://your-domain.com/api/auth/callback/google
 ```
 
-For a complete MongoDB Atlas and Vercel guide, read [DEPLOYMENT.md](./DEPLOYMENT.md).
+For the free Vercel deployment guide, read [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ---
 
@@ -424,7 +440,7 @@ For a complete MongoDB Atlas and Vercel guide, read [DEPLOYMENT.md](./DEPLOYMENT
 
 - Keep `.env.local` out of source control.
 - Rotate secrets before production launch.
-- Restrict MongoDB network access when possible.
+- Use a durable database for production data that must survive serverless restarts.
 - Validate every server-side request with Zod and authentication helpers.
 - Use HTTPS for Auth.js cookies and OAuth callbacks.
 - Never commit API keys, passwords, or database credentials.

@@ -113,7 +113,7 @@ export async function POST(req: Request) {
   const db = await connectDB();
   const cleanMessage = sanitizeText(parsed.data.message, 3000);
 
-  // 1. Retrieve relevant news context from MongoDB / provider
+  // 1. Retrieve relevant news context from persistent storage / provider
   const keywords = cleanMessage
     .split(/\s+/)
     .filter((w) => w.length > 3)
@@ -304,7 +304,7 @@ ${sourcesBlock}`;
     fallbackText: fallbackReply,
   });
 
-  // Tee stream so we can persist the completed assistant message to MongoDB
+  // Tee stream so we can persist the completed assistant message
   const [clientStream, persistStream] = stream.tee();
 
   if (actor && db && conversationId) {

@@ -1,7 +1,7 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface IUserPreference extends Document {
-  userId: Types.ObjectId;
+export interface IUserPreference {
+  userId: string;
   language: "en" | "hi";
   theme: "light" | "dark";
   textScale: "normal" | "large" | "xlarge";
@@ -22,29 +22,21 @@ export interface IUserPreference extends Document {
   updatedAt: Date;
 }
 
-const UserPreferenceSchema = new Schema<IUserPreference>(
-  {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
-    language: { type: String, enum: ["en", "hi"], default: "en" },
-    theme: { type: String, enum: ["light", "dark"], default: "light" },
-    textScale: { type: String, enum: ["normal", "large", "xlarge"], default: "normal" },
-    interests: { type: [String], default: ["Technology", "India", "Science"] },
-    zodiacSign: { type: String, default: "aries" },
-    saveSearchHistory: { type: Boolean, default: true },
-    digestFrequency: { type: String, enum: ["daily", "weekly", "off"], default: "daily" },
-    notifications: {
-      consentGiven: { type: Boolean, default: true },
-      breakingNews: { type: Boolean, default: true },
-      dailyHoroscope: { type: Boolean, default: true },
-      recommendations: { type: Boolean, default: true },
-      savedTopics: { type: Boolean, default: true },
-      supportTickets: { type: Boolean, default: true },
-      accountSecurity: { type: Boolean, default: true },
-    },
+export const UserPreference: JsonModel<IUserPreference> = createJsonModel<IUserPreference>("preferences", {
+  language: "en",
+  theme: "light",
+  textScale: "normal",
+  interests: ["Technology", "India", "Science"],
+  zodiacSign: "aries",
+  saveSearchHistory: true,
+  digestFrequency: "daily",
+  notifications: {
+    consentGiven: true,
+    breakingNews: true,
+    dailyHoroscope: true,
+    recommendations: true,
+    savedTopics: true,
+    supportTickets: true,
+    accountSecurity: true,
   },
-  { timestamps: true }
-);
-
-export const UserPreference: Model<IUserPreference> =
-  mongoose.models.UserPreference ||
-  mongoose.model<IUserPreference>("UserPreference", UserPreferenceSchema);
+});

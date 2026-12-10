@@ -69,7 +69,7 @@ function OrbitlyStateProvider({ children }: { children: React.ReactNode }) {
     }
   }, [status]);
 
-  // Sync user preferences from MongoDB when logged in
+  // Sync user preferences from persistent storage when logged in
   useEffect(() => {
     if (status !== "authenticated" || !session?.user?.id) return;
     let active = true;

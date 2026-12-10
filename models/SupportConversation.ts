@@ -1,33 +1,24 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface ISupportConversation extends Document {
-  userId?: Types.ObjectId | null;
+export interface ISupportConversation {
+  userId?: string | null;
   guestSessionId?: string | null;
   language: "en" | "hi";
   status: "active" | "escalated" | "closed";
-  linkedTicketId?: Types.ObjectId | null;
+  linkedTicketId?: string | null;
   lastMessageAt: Date;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const SupportConversationSchema = new Schema<ISupportConversation>(
+export const SupportConversation: JsonModel<ISupportConversation> = createJsonModel<ISupportConversation>(
+  "support_conversations",
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
-    guestSessionId: { type: String, default: null, index: true },
-    language: { type: String, enum: ["en", "hi"], default: "en" },
-    status: {
-      type: String,
-      enum: ["active", "escalated", "closed"],
-      default: "active",
-      index: true,
-    },
-    linkedTicketId: { type: Schema.Types.ObjectId, ref: "SupportTicket", default: null },
-    lastMessageAt: { type: Date, default: Date.now, index: true },
-  },
-  { timestamps: true }
+    userId: null,
+    guestSessionId: null,
+    language: "en",
+    status: "active",
+    linkedTicketId: null,
+    lastMessageAt: new Date(),
+  }
 );
-
-export const SupportConversation: Model<ISupportConversation> =
-  mongoose.models.SupportConversation ||
-  mongoose.model<ISupportConversation>("SupportConversation", SupportConversationSchema);

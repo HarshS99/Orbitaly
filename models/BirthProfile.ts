@@ -1,4 +1,4 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
 export interface IPlanetPosition {
   planet: string;
@@ -14,8 +14,8 @@ export interface IPlanetPosition {
   isRetrograde: boolean;
 }
 
-export interface IBirthProfile extends Document {
-  userId: Types.ObjectId;
+export interface IBirthProfile {
+  userId: string;
   name: string;
   dateOfBirth: string;
   birthTime: string;
@@ -39,59 +39,10 @@ export interface IBirthProfile extends Document {
   updatedAt: Date;
 }
 
-const PlanetPositionSchema = new Schema<IPlanetPosition>(
-  {
-    planet: String,
-    planetHi: String,
-    sign: String,
-    signHi: String,
-    signIndex: Number,
-    degreeInSign: Number,
-    longitude: Number,
-    nakshatra: String,
-    pada: Number,
-    house: Number,
-    isRetrograde: Boolean,
-  },
-  { _id: false }
-);
-
-const BirthProfileSchema = new Schema<IBirthProfile>(
-  {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    name: { type: String, required: true, trim: true, maxlength: 100 },
-    dateOfBirth: { type: String, required: true },
-    birthTime: { type: String, required: true },
-    birthPlace: { type: String, required: true, trim: true },
-    latitude: { type: Number, required: true, min: -90, max: 90 },
-    longitude: { type: Number, required: true, min: -180, max: 180 },
-    timezoneOffsetMinutes: { type: Number, required: true },
-    timezoneName: { type: String, default: "Asia/Kolkata" },
-    ayanamsa: { type: Number, required: true },
-    ascendantSign: { type: String, required: true },
-    ascendantDegree: { type: Number, required: true },
-    sunSign: { type: String, required: true },
-    moonSign: { type: String, required: true },
-    nakshatra: { type: String, required: true },
-    planets: { type: [PlanetPositionSchema], default: [] },
-    houses: {
-      type: [
-        {
-          house: Number,
-          sign: String,
-          signIndex: Number,
-          startLongitude: Number,
-        },
-      ],
-      default: [],
-    },
-    engineUsed: { type: String, default: "astronomy-engine" },
-    shareToken: { type: String, unique: true, sparse: true },
-    isPublicShare: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-export const BirthProfile: Model<IBirthProfile> =
-  mongoose.models.BirthProfile ||
-  mongoose.model<IBirthProfile>("BirthProfile", BirthProfileSchema);
+export const BirthProfile: JsonModel<IBirthProfile> = createJsonModel<IBirthProfile>("birth_profiles", {
+  timezoneName: "Asia/Kolkata",
+  planets: [],
+  houses: [],
+  engineUsed: "astronomy-engine",
+  isPublicShare: false,
+});

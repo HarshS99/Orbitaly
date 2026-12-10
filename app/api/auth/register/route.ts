@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
   const db = await connectDB();
   if (!db) {
-    return jsonError("Database unavailable. Please configure MONGODB_URI.", 503);
+    return jsonError("Data storage is unavailable.", 503);
   }
 
   const email = parsed.data.email.toLowerCase().trim();

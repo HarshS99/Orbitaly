@@ -1,7 +1,7 @@
-import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import { createJsonModel, type JsonModel } from "@/lib/json-store";
 
-export interface IAdminActivity extends Document {
-  actorId: Types.ObjectId;
+export interface IAdminActivity {
+  actorId: string;
   actorEmail: string;
   actorRole: string;
   action: string;
@@ -11,21 +11,7 @@ export interface IAdminActivity extends Document {
   createdAt: Date;
 }
 
-const AdminActivitySchema = new Schema<IAdminActivity>(
-  {
-    actorId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    actorEmail: { type: String, required: true },
-    actorRole: { type: String, required: true },
-    action: { type: String, required: true, index: true },
-    targetType: { type: String, required: true },
-    targetId: { type: String, default: "" },
-    details: { type: String, default: "" },
-  },
-  { timestamps: true }
-);
-
-AdminActivitySchema.index({ createdAt: -1 });
-
-export const AdminActivity: Model<IAdminActivity> =
-  mongoose.models.AdminActivity ||
-  mongoose.model<IAdminActivity>("AdminActivity", AdminActivitySchema);
+export const AdminActivity: JsonModel<IAdminActivity> = createJsonModel<IAdminActivity>("admin_activity", {
+  targetId: "",
+  details: "",
+});
