@@ -27,15 +27,22 @@ describe("JSON store", () => {
     const created = await model.create({ name: "Orbitly" });
     expect(created.name).toBe("Orbitly");
     expect(created.count).toBe(0);
+    created.count = 1;
+    await created.save();
+    expect((await model.findOne({ _id: created._id }))?.count).toBe(1);
 
     const found = await model.findOne({ _id: created._id });
     expect(found?.name).toBe("Orbitly");
 
     found!.count = 2;
     await found!.save();
+    const foundById = await model.findById(created._id);
+    foundById!.count = 4;
+    await foundById!.save();
+    expect((await model.findOne({ _id: created._id }))?.count).toBe(4);
     await model.updateOne({ _id: created._id }, { $inc: { count: 3 } });
 
-    expect(await model.countDocuments({ count: 5 })).toBe(1);
+    expect(await model.countDocuments({ count: 7 })).toBe(1);
     await model.deleteOne({ _id: created._id });
     expect(await model.exists({ _id: created._id })).toBeNull();
   });

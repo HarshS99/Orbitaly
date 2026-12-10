@@ -350,7 +350,7 @@ class JsonModelAdapter<T> implements JsonModel<T> {
     const document = this.prepare(data);
     documents.push(document);
     await writeStore(this.name, documents);
-    return clone(document) as unknown as JsonDocument<T>;
+    return this.attachSave(document);
   }
 
   async insertMany(data: Array<Partial<T>>): Promise<Array<JsonDocument<T>>> {
@@ -461,6 +461,13 @@ class JsonModelAdapter<T> implements JsonModel<T> {
     else documents[index] = saved;
     await writeStore(this.name, documents);
     return clone(saved) as unknown as JsonDocument<T>;
+  }
+
+  private attachSave(document: StoredDocument): JsonDocument<T> {
+    const attached = Object.assign(clone(document), {
+      save: async () => this.saveDocument(attached as unknown as StoredDocument),
+    }) as unknown as JsonDocument<T>;
+    return attached;
   }
 
   private prepare(data: Partial<T>): StoredDocument {
