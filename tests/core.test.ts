@@ -4,6 +4,7 @@ import { hasRole, validateAttachmentDataUrl } from "@/lib/security";
 import { classifyCategory, DEMO_FALLBACK_ARTICLES } from "@/services/news-provider";
 import { matchFaqs } from "@/services/support/faq";
 import { getConfiguredLLMProvider } from "@/services/llm";
+import { getSafeRedirectPath } from "@/lib/auth-navigation";
 
 describe("Orbitly Core Utilities, Security & Content Rules", () => {
   it("enforces ~60 word editorial summary truncation", () => {
@@ -23,6 +24,14 @@ describe("Orbitly Core Utilities, Security & Content Rules", () => {
     expect(hasRole("support_agent", ["support_agent", "admin"])).toBe(true);
     expect(hasRole("admin", ["content_manager"])).toBe(true);
     expect(hasRole(undefined, ["user"])).toBe(false);
+  });
+
+  it("allows only local paths as post-login redirects", () => {
+    expect(getSafeRedirectPath("/profile?tab=security")).toBe("/profile?tab=security");
+    expect(getSafeRedirectPath(null)).toBe("/");
+    expect(getSafeRedirectPath("//example.com/phishing")).toBe("/");
+    expect(getSafeRedirectPath("https://example.com/phishing")).toBe("/");
+    expect(getSafeRedirectPath("/\nhttps://example.com")).toBe("/");
   });
 
   it("validates support image attachments strictly", () => {

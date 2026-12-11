@@ -9,11 +9,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { OrbitlyLogo } from "@/components/layout/OrbitlyLogo";
+import { getSafeRedirectPath } from "@/lib/auth-navigation";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get("next") || "/";
+  const nextUrl = getSafeRedirectPath(searchParams.get("next"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +31,7 @@ function LoginForm() {
         password,
         redirect: false,
       });
-      if (res?.error) {
+      if (!res?.ok || res.error) {
         setError("Invalid email or password, or your account is suspended.");
       } else {
         router.push(nextUrl);

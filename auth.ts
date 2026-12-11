@@ -8,8 +8,16 @@ import { User, UserPreference } from "@/models";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(8).max(100),
 });
+
+const authSecret =
+  process.env.AUTH_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? (() => {
+        throw new Error("AUTH_SECRET must be configured in production.");
+      })()
+    : "orbitly-dev-fallback-secret-change-in-prod");
 
 const providers = [
   Credentials({
@@ -69,7 +77,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: "/login",
   },
-  secret: process.env.AUTH_SECRET || "orbitly-dev-fallback-secret-change-in-prod",
+  secret: authSecret,
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google" && user.email) {
